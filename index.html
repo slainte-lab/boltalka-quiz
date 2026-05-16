@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Квиз: Знаешь ли ты нашу Болталку?</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 680px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header .emoji {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      color: #fff;
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .header p {
+      color: rgba(255,255,255,0.55);
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      height: 6px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #f5a623);
+      border-radius: 8px;
+      transition: width 0.4s ease;
+    }
+
+    .question-counter {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.82rem;
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px 20px;
+      color: rgba(255,255,255,0.85);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .option:hover:not(.disabled) {
+      background: rgba(233, 69, 96, 0.2);
+      border-color: #e94560;
+      color: #fff;
+      transform: translateX(4px);
+    }
+
+    .option.correct {
+      background: rgba(56, 210, 120, 0.2);
+      border-color: #38d278;
+      color: #38d278;
+    }
+
+    .option.wrong {
+      background: rgba(233, 69, 96, 0.2);
+      border-color: #e94560;
+      color: #e94560;
+    }
+
+    .option.disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.correct-fb {
+      background: rgba(56, 210, 120, 0.12);
+      border: 1px solid rgba(56, 210, 120, 0.3);
+      color: #7fffba;
+    }
+
+    .feedback.wrong-fb {
+      background: rgba(233, 69, 96, 0.12);
+      border: 1px solid rgba(233, 69, 96, 0.3);
+      color: #ff9aaa;
+    }
+
+    .next-btn {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #e94560, #c73652);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .next-btn.show { display: block; }
+    .next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .next-btn:active { transform: translateY(0); }
+
+    .result-screen {
+      text-align: center;
+      display: none;
+    }
+
+    .result-screen.show { display: block; }
+
+    .result-emoji {
+      font-size: 72px;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .result-score {
+      color: #f5a623;
+      font-size: 3.2rem;
+      font-weight: 800;
+      margin: 12px 0;
+    }
+
+    .result-text {
+      color: rgba(255,255,255,0.65);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .restart-btn {
+      padding: 14px 36px;
+      background: linear-gradient(135deg, #e94560, #c73652);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .restart-btn:hover { opacity: 0.9; }
+
+    @media (max-width: 480px) {
+      .container { padding: 24px 18px; }
+      .header h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div id="quiz-area">
+    <div class="header">
+      <span class="emoji">💬</span>
+      <h1>Знаешь ли ты нашу Болталку?</h1>
+      <p>10 вопросов по переписке в чате</p>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <div class="question-counter" id="question-counter">Вопрос 1 из 10</div>
+    <div class="question-text" id="question-text"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-btn" id="next-btn">Следующий вопрос →</button>
+  </div>
+
+  <div class="result-screen" id="result-screen">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-text" id="result-text"></div>
+    <button class="restart-btn" onclick="startQuiz()">Пройти ещё раз 🔄</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Как называется этот Telegram-чат?",
+    options: ["Болталка", "Посиделки", "Тусовка", "Чатик"],
+    answer: 0,
+    explain: "Чат называется «Болталка» — именно это написано в заголовке экспорта!"
+  },
+  {
+    q: "Кто из участников работал 4 января 2024 года и не смог пойти на квест?",
+    options: ["Ник", "Юра", "Денис", "Машка"],
+    answer: 0,
+    explain: "Ник сообщил, что работает 4 января и поэтому не сможет присоединиться к квесту."
+  },
+  {
+    q: "Что Ник сфотографировал над городом 5 января 2024 года?",
+    options: ["Необычное облако", "НЛО", "Яркую радугу", "Столб дыма от пожара"],
+    answer: 0,
+    explain: "Ник поделился фото странного облака над городом и спросил, видел ли кто-нибудь ещё."
+  },
+  {
+    q: "Что пошутил Денис, когда увидел фото неба от Ника?",
+    options: ["Что прилетели рептилоиды", "Что это просто смог", "Что это очень красиво", "Что надо вызвать МЧС"],
+    answer: 0,
+    explain: "Денис в шутку спросил: «Рептилоиды прилетели?» — увидев необычное облако на фото Ника."
+  },
+  {
+    q: "Что произошло рядом с Собором 24 января 2024 года?",
+    options: ["Загорелся автобус", "Упало дерево на машину", "Авария с тракторами", "Прорвало трубу"],
+    answer: 0,
+    explain: "В чате сообщали о пожаре автобуса рядом с Собором — к счастью, без жертв."
+  },
+  {
+    q: "На чём катались Юра и Борян 21 января 2024 года?",
+    options: ["На снегоходах", "На лыжах", "На коньках", "На санях"],
+    answer: 0,
+    explain: "Юра пригласил всех в баньку, а до этого они с Боряном катались на снегоходах пару часов."
+  },
+  {
+    q: "Когда день рождения у Ника?",
+    options: ["9 апреля", "5 мая", "23 декабря", "1 февраля"],
+    answer: 0,
+    explain: "9 апреля 2025 года весь чат поздравлял Ника с днём рождения — Денис, Саша, Олеся и другие."
+  },
+  {
+    q: "Что Юра предложил настоять на рябине в ноябре 2025 года?",
+    options: ["Коньяк", "Водку", "Вино", "Самогон"],
+    answer: 0,
+    explain: "В ноябре 2025-го в чате обсуждали рецепт коньяка, настоянного на рябине."
+  },
+  {
+    q: "Куда съездила Машка в ноябре 2025 года?",
+    options: ["В Шанхай", "В Токио", "В Пекин", "В Бангкок"],
+    answer: 0,
+    explain: "Машка побывала в Шанхае, гуляла по старому городу и делилась впечатлениями в чате."
+  },
+  {
+    q: "Какой дресс-код предложили для сбора 3 января 2026 года?",
+    options: ["Пижамный", "Карнавальный", "Спортивный", "Деловой"],
+    answer: 0,
+    explain: "Кто-то предложил прийти в пижамах — Машка сразу сообщила, что у неё есть клетчатые пижамные штаны!"
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz() {
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('quiz-area').style.display = '';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  answered = false;
+
+  document.getElementById('question-counter').textContent = `Вопрос ${currentQ + 1} из ${questions.length}`;
+  document.getElementById('progress-bar').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    optionsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.className = 'next-btn';
+  nextBtn.textContent = currentQ < questions.length - 1 ? 'Следующий вопрос →' : 'Посмотреть результат 🏆';
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const options = document.querySelectorAll('.option');
+
+  options.forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.answer) {
+    score++;
+    fb.className = 'feedback correct-fb show';
+    fb.textContent = '✅ Верно! ' + q.explain;
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    fb.textContent = '❌ Неверно. ' + q.explain;
+  }
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+document.getElementById('next-btn').onclick = () => {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+};
+
+function showResult() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.classList.add('show');
+
+  const pct = score / questions.length;
+  let emoji, title, text;
+
+  if (pct === 1) {
+    emoji = '🏆'; title = 'Легенда Болталки!';
+    text = 'Ты знаешь каждую мелочь нашей переписки. Феноменальная память!';
+  } else if (pct >= 0.8) {
+    emoji = '🎉'; title = 'Почти идеально!';
+    text = 'Ты явно внимательно следишь за чатом. Совсем чуть-чуть не хватило!';
+  } else if (pct >= 0.6) {
+    emoji = '👍'; title = 'Неплохо!';
+    text = 'Больше половины — это уже хороший результат. Пролистай переписку!';
+  } else if (pct >= 0.4) {
+    emoji = '🤔'; title = 'Бывает лучше';
+    text = 'Кажется, ты немного выпал(а) из чата. Пора наверстать!';
+  } else {
+    emoji = '😅'; title = 'Читай чат!';
+    text = 'Похоже, уведомления от Болталки у тебя отключены. Пора это исправить!';
+  }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = `${score} / ${questions.length}`;
+  document.getElementById('result-text').textContent = text;
+  document.getElementById('progress-bar').style.width = '100%';
+}
+
+startQuiz();
+</script>
+</body>
+</html>
